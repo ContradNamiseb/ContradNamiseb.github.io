@@ -11,6 +11,11 @@
     --accent-primary: #38bdf8;
     --accent-secondary: #6366f1;
     --accent-cyan: #a5f3fc;
+    /* --accent-primary as a raw triplet, for the translucent tints (glows,
+       borders, icon plates) that cannot take a hex. One token, both themes:
+       before this existed the same accent tint was hardcoded in two different
+       blues, so half the site ignored the light theme's darker accent. */
+    --accent-rgb: 56, 189, 248;
 
     /* Backgrounds & Borders (Dark Mode Default) */
     --nav-bg: rgba(3, 7, 18, 0.85);
@@ -82,8 +87,14 @@
     /* Darker accents for better contrast on light bg */
     --accent-primary: #0284c7;
     /* Sky 600 */
-    --accent-cyan: #0ea5e9;
-    /* Sky 500 */
+    --accent-cyan: #0369a1;
+    /* Sky 700 — at Sky 500 the accent text (greeting, stats, tags, email)
+       measured only ~2.5:1 on white, under WCAG AA; this is ~5.3:1 */
+    --accent-rgb: 2, 132, 199;
+
+    /* The dark gradient starts at Sky 200, which all but vanishes on white —
+       the logo read as faint cyan. Darker stops keep the same hue run. */
+    --gradient-text: linear-gradient(110deg, #0369a1, #0284c7 45%, #4338ca);
 }
 
 * {
@@ -100,7 +111,7 @@ html {
 body {
     background-color: var(--bg-dark);
     background-image:
-        radial-gradient(circle at 12% 12%, rgba(56, 189, 248, 0.12), transparent 30rem),
+        radial-gradient(circle at 12% 12%, rgba(var(--accent-rgb), 0.12), transparent 30rem),
         radial-gradient(circle at 88% 38%, rgba(99, 102, 241, 0.1), transparent 34rem);
     background-attachment: fixed;
     color: var(--text-primary);
@@ -173,13 +184,13 @@ a.skill-card:focus-visible {
     color: white;
     font-weight: 600;
     border-radius: 50px;
-    box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+    box-shadow: 0 4px 15px rgba(var(--accent-rgb), 0.3);
     transition: var(--transition-medium);
 }
 
 .btn-primary:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 25px rgba(14, 165, 233, 0.5);
+    box-shadow: 0 10px 25px rgba(var(--accent-rgb), 0.5);
 }
 
 .btn-secondary {
@@ -189,14 +200,13 @@ a.skill-card:focus-visible {
     color: var(--text-primary);
     font-weight: 600;
     border-radius: 50px;
-    margin-left: 1rem;
     backdrop-filter: blur(5px);
     transition: var(--transition-medium);
 }
 
 .btn-secondary:hover {
     border-color: var(--accent-primary);
-    background: rgba(14, 165, 233, 0.1);
+    background: rgba(var(--accent-rgb), 0.1);
 }
 
 /* ----------------------------------------
@@ -291,8 +301,8 @@ a.skill-card:focus-visible {
 .nav-links a:not(.btn-primary):focus-visible,
 .nav-links a:not(.btn-primary).active {
     color: var(--accent-cyan);
-    background: rgba(56, 189, 248, 0.09);
-    border-color: rgba(56, 189, 248, 0.18);
+    background: rgba(var(--accent-rgb), 0.09);
+    border-color: rgba(var(--accent-rgb), 0.18);
     box-shadow: none;
     outline: none;
 }
@@ -346,9 +356,9 @@ a.skill-card:focus-visible {
     display: inline-flex;
     align-items: center;
     padding: 0.4rem 0.8rem;
-    border: 1px solid rgba(56, 189, 248, 0.18);
+    border: 1px solid rgba(var(--accent-rgb), 0.18);
     border-radius: 999px;
-    background: rgba(56, 189, 248, 0.08);
+    background: rgba(var(--accent-rgb), 0.08);
     letter-spacing: 0.08em;
     margin-bottom: 1rem;
 }
@@ -421,10 +431,6 @@ a.skill-card:focus-visible {
     display: flex;
     flex-wrap: wrap;
     gap: 1rem;
-}
-
-.hero-btns .btn-secondary {
-    margin-left: 0;
 }
 
 /* Visuals */
@@ -516,12 +522,12 @@ a.skill-card:focus-visible {
     transition: var(--transition-medium);
     /* Optional: ensures no image corners peek out */
     border: 8px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 30px 80px rgba(2, 6, 23, 0.4), 0 0 0 1px rgba(56, 189, 248, 0.25);
+    box-shadow: 0 30px 80px rgba(2, 6, 23, 0.4), 0 0 0 1px rgba(var(--accent-rgb), 0.25);
 }
 
 .profile-image:hover {
     /* Adjusted shadow to glow uniformly around the circle */
-    box-shadow: 0 0 15px 5px var(--accent-primary), 0 0 30px rgba(14, 165, 233, 0.4);
+    box-shadow: 0 0 15px 5px var(--accent-primary), 0 0 30px rgba(var(--accent-rgb), 0.4);
     transform: scale(1.02);
 }
 
@@ -673,11 +679,7 @@ a.skill-card {
 a.skill-card:hover,
 a.skill-card:focus-visible {
     border-color: var(--accent-primary);
-    box-shadow: 0 22px 50px rgba(56, 189, 248, 0.13);
-}
-
-a.skill-card:hover,
-a.skill-card:focus-visible {
+    box-shadow: 0 22px 50px rgba(var(--accent-rgb), 0.13);
     background: var(--card-hover-bg);
     transform: translateY(-5px);
 }
@@ -702,6 +704,15 @@ a.skill-card:focus-visible i {
     gap: 2rem;
 }
 
+/* Four cells in a three-column grid left the last one a 99px strip in an
+   otherwise 505px row; equal rows make the grid read as complete. Desktop
+   only — at one column the stretch adds nothing. */
+@media (min-width: 769px) {
+    .projects-grid {
+        grid-auto-rows: 1fr;
+    }
+}
+
 .project-card {
     background: var(--project-card-bg);
     border-radius: 22px;
@@ -715,21 +726,21 @@ a.skill-card:focus-visible i {
 @media (hover: hover) {
     .project-card:hover {
         transform: translateY(-10px);
-        border-color: rgba(14, 165, 233, 0.3);
+        border-color: rgba(var(--accent-rgb), 0.3);
         box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
     }
 }
 
 .project-card:focus-within {
     transform: translateY(-10px) !important;
-    border-color: rgba(14, 165, 233, 0.3);
+    border-color: rgba(var(--accent-rgb), 0.3);
     box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
 }
 
 @media (hover: none) {
     .project-card.active {
         transform: translateY(-10px);
-        border-color: rgba(14, 165, 233, 0.3);
+        border-color: rgba(var(--accent-rgb), 0.3);
         box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
     }
 }
@@ -744,7 +755,7 @@ a.skill-card:focus-visible i {
 .project-icon {
     width: 54px;
     height: 54px;
-    background: rgba(14, 165, 233, 0.1);
+    background: rgba(var(--accent-rgb), 0.1);
     border-radius: 16px;
     display: flex;
     align-items: center;
@@ -807,12 +818,12 @@ a.skill-card:focus-visible i {
 .btn-demo {
     background: var(--gradient-main);
     color: white;
-    box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+    box-shadow: 0 4px 15px rgba(var(--accent-rgb), 0.3);
 }
 
 .btn-demo:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(14, 165, 233, 0.4);
+    box-shadow: 0 8px 20px rgba(var(--accent-rgb), 0.4);
     color: white;
 }
 
@@ -823,7 +834,7 @@ a.skill-card:focus-visible i {
 }
 
 .btn-code:hover {
-    background: rgba(14, 165, 233, 0.1);
+    background: rgba(var(--accent-rgb), 0.1);
     transform: translateY(-2px);
     color: var(--text-primary);
 }
@@ -836,6 +847,16 @@ a.skill-card:focus-visible i {
     text-align: center;
     color: var(--text-secondary);
     background: var(--glass-bg);
+}
+
+/* The card is the grid's odd cell, so it lacks the .project-title hook the
+   other three use — without this it rendered in Inter 18.7px beside their
+   Outfit 24px. Same heading treatment, stated once here. */
+.view-all-card h3 {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
 }
 
 .view-all-card i {
@@ -1040,6 +1061,11 @@ a.skill-card:focus-visible i {
     }
 
     .hero-content {
+        /* 4rem of padding on a ~330px card left ~200px for the name, which
+           wrapped the greeting pill onto two lines and squeezed the bio.
+           The desktop radius is scaled down to match the smaller card. */
+        padding: 2rem 1.5rem;
+        border-radius: 22px;
         margin-bottom: 3rem;
     }
 
@@ -1061,10 +1087,6 @@ a.skill-card:focus-visible i {
 
     .hero-btns {
         justify-content: center;
-    }
-
-    .btn-secondary {
-        margin-left: 0;
     }
 
     .hamburger {

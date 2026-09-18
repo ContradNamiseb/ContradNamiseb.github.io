@@ -20,6 +20,10 @@
             --text-secondary: #9ca3af;
             --accent-primary: #0ea5e9;
             --accent-secondary: #3b82f6;
+            /* Raw triplet of --accent-primary, for the tint that cannot take a
+               hex — keeps the hover glow in step with the theme (same token
+               pattern as styles.css). */
+            --accent-rgb: 14, 165, 233;
             --font-heading: 'Outfit', sans-serif;
             --font-body: 'Inter', sans-serif;
         }
@@ -86,7 +90,7 @@
 
         .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(14, 165, 233, 0.3);
+            box-shadow: 0 10px 25px rgba(var(--accent-rgb), 0.3);
         }
 
         .icon {
@@ -100,6 +104,12 @@
                 --bg-dark: #f3f4f6;
                 --text-primary: #111827;
                 --text-secondary: #4b5563;
+                /* The dark-mode accent is tuned for a near-black page; on the
+                   light background the icon and link text washed out, so the
+                   light theme gets the darker stops (matches styles.css). */
+                --accent-primary: #0284c7;
+                --accent-secondary: #4338ca;
+                --accent-rgb: 2, 132, 199;
             }
         }
     </style>
