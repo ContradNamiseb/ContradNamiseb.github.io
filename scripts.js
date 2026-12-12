@@ -1,360 +1,270 @@
-document.addEventListener('DOMContentLoaded', () => {
+(() => {
+    'use strict';
 
-    // --- 0. Dynamic Greeting ---
-    const greetingElement = document.getElementById('greeting');
-    if (greetingElement) {
-        const hour = new Date().getHours();
-        let greetingText = 'Hello';
+    const root = document.documentElement;
+    const header = document.querySelector('[data-header]');
+    const themeToggle = document.querySelector('[data-theme-toggle]');
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    const menuToggle = document.querySelector('[data-menu-toggle]');
+    const nav = document.getElementById('site-nav');
+    const progressBar = document.querySelector('[data-scroll-progress]');
+    const navLinks = Array.from(document.querySelectorAll('.site-nav > a'));
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-        if (hour >= 5 && hour < 12) {
-            greetingText = 'Good morning';
-        } else if (hour >= 12 && hour < 18) {
-            greetingText = 'Good afternoon';
+    /* -----------------------------------------
+       Theme
+       ----------------------------------------- */
+    const currentTheme = () => (root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+
+    const applyTheme = (theme, persist) => {
+        if (theme === 'light') {
+            root.setAttribute('data-theme', 'light');
         } else {
-            greetingText = 'Good evening';
+            root.removeAttribute('data-theme');
         }
 
-        greetingElement.textContent = `${greetingText}, I'm`;
-    }
+        if (persist) {
+            try {
+                localStorage.setItem('theme', theme);
+            } catch (error) {
+                /* localStorage can be unavailable; the theme still changes. */
+            }
+        }
 
-    // --- 1. Modern Theme Toggle Logic (Dark First) ---
-    const themeToggle = document.getElementById('theme-toggle');
-    const htmlElement = document.documentElement;
-    const icon = themeToggle.querySelector('i');
+        if (themeMeta) {
+            themeMeta.setAttribute('content', theme === 'light' ? '#f4f7fb' : '#050816');
+        }
 
-    let savedTheme = null;
-    try {
-        savedTheme = localStorage.getItem('theme');
-    } catch (e) {
-        console.warn('LocalStorage access denied', e);
-    }
-
-    const systemPrefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-
-    // Helper to update accessibility attributes
-    const updateTheme = (isLight) => {
-        const label = isLight ? "Switch to Dark Mode" : "Switch to Light Mode";
-        themeToggle.setAttribute('aria-label', label);
-        themeToggle.setAttribute('title', label);
+        if (themeToggle) {
+            const nextTheme = theme === 'light' ? 'dark' : 'light';
+            const label = `Switch to ${nextTheme} theme`;
+            themeToggle.setAttribute('aria-label', label);
+            themeToggle.setAttribute('title', label);
+        }
     };
 
-    // Apply light mode ONLY if specifically saved or system defaults to it
-    if (savedTheme === 'light' || (!savedTheme && systemPrefersLight)) {
-        htmlElement.setAttribute('data-theme', 'light');
-        if (icon) icon.style.transform = "rotate(180deg)";
-        updateTheme(true);
-    } else {
-        updateTheme(false);
-    }
+    applyTheme(currentTheme(), false);
 
-    themeToggle.addEventListener('click', () => {
-        const isCurrentlyLight = htmlElement.hasAttribute('data-theme');
-
-        if (isCurrentlyLight) {
-            // Switch to Dark (Default)
-            htmlElement.removeAttribute('data-theme');
-            try {
-                localStorage.setItem('theme', 'dark');
-            } catch (e) {
-                console.warn('LocalStorage access denied', e);
-            }
-            if (icon) icon.style.transform = "rotate(0deg)";
-            updateTheme(false);
-        } else {
-            // Switch to Light
-            htmlElement.setAttribute('data-theme', 'light');
-            try {
-                localStorage.setItem('theme', 'light');
-            } catch (e) {
-                console.warn('LocalStorage access denied', e);
-            }
-            if (icon) icon.style.transform = "rotate(180deg)";
-            updateTheme(true);
-        }
-    });
-
-    // --- 2. Navbar Scroll Effect ---
-    const navbar = document.querySelector('.navbar');
-    window.addEventListener('scroll', () => {
-        if (navbar) {
-            navbar.classList.toggle('scrolled', window.scrollY > 50);
-        }
-    });
-
-    // --- 3. Mobile Menu Toggle ---
-    const hamburger = document.querySelector('.hamburger');
-    const navLinks = document.querySelector('.nav-links');
-    const links = document.querySelectorAll('.nav-links a');
-
-    if (hamburger && navLinks) {
-        hamburger.addEventListener('click', () => {
-            hamburger.classList.toggle('active');
-            navLinks.classList.toggle('active');
-
-            // Update accessibility attribute
-            const isExpanded = hamburger.classList.contains('active');
-            hamburger.setAttribute('aria-expanded', isExpanded);
-
-            if (isExpanded) {
-                // Focus first link for accessibility
-                const firstLink = navLinks.querySelector('a');
-                if (firstLink) {
-                    setTimeout(() => firstLink.focus(), 100);
-                }
-            }
-        });
-
-        // Close menu when clicking outside
-        document.addEventListener('click', (e) => {
-            if (navLinks.classList.contains('active') &&
-                !hamburger.contains(e.target) &&
-                !navLinks.contains(e.target)) {
-
-                hamburger.classList.remove('active');
-                navLinks.classList.remove('active');
-                hamburger.setAttribute('aria-expanded', 'false');
-            }
-        });
-
-        // Close menu when a link is clicked
-        links.forEach(link => {
-            link.addEventListener('click', () => {
-                hamburger.classList.remove('active');
-                navLinks.classList.remove('active');
-                hamburger.setAttribute('aria-expanded', 'false');
-            });
-        });
-
-        // Close menu on Escape key
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && navLinks.classList.contains('active')) {
-                hamburger.classList.remove('active');
-                navLinks.classList.remove('active');
-                hamburger.setAttribute('aria-expanded', 'false');
-                hamburger.focus(); // Restore focus to the toggle button
-            }
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            applyTheme(currentTheme() === 'light' ? 'dark' : 'light', true);
         });
     }
 
-    // --- 4. Typewriter Effect ---
-    const typewriterElement = document.getElementById('typewriter');
-    if (typewriterElement) {
-        // Updated phrases to reflect actual technical projects
-        const phrases = [
-            'High-Performance C++ Engines',
-            'Spring Boot Microservices',
-            'Linux System Utilities',
-            'Scalable Java Backends',
-            'Automated DevOps Pipelines'
-        ];
+    /* -----------------------------------------
+       Mobile navigation
+       ----------------------------------------- */
+    const isMenuOpen = () => Boolean(nav && nav.classList.contains('is-open'));
 
-        let phraseIndex = 0;
-        let charIndex = 0;
-        let isDeleting = false;
-        let timeoutId = null;
-        let isWriterVisible = false;
-
-        // Check for reduced motion preference
-        const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-        function type() {
-            const currentPhrase = phrases[phraseIndex];
-
-            if (isDeleting) {
-                // Remove character
-                typewriterElement.textContent = currentPhrase.substring(0, charIndex - 1);
-                charIndex--;
-            } else {
-                // Add character
-                typewriterElement.textContent = currentPhrase.substring(0, charIndex + 1);
-                charIndex++;
-            }
-
-            // Speed logic: typing is slower than deleting
-            let typeSpeed = isDeleting ? 40 : 80;
-
-            if (!isDeleting && charIndex === currentPhrase.length) {
-                // Pause at the full sentence
-                isDeleting = true;
-                typeSpeed = 2500;
-            } else if (isDeleting && charIndex === 0) {
-                // Move to next phrase
-                isDeleting = false;
-                phraseIndex = (phraseIndex + 1) % phrases.length;
-                typeSpeed = 500;
-            }
-
-            timeoutId = setTimeout(type, typeSpeed);
+    const setMenu = (open) => {
+        if (!nav || !menuToggle) {
+            return;
         }
 
-        function handleMotionChange(e) {
-            if (e.matches) {
-                // Reduced motion enabled: Stop animation and show static text
-                if (timeoutId) {
-                    clearTimeout(timeoutId);
-                    timeoutId = null;
-                }
-                typewriterElement.textContent = phrases[0];
-            } else {
-                // Reduced motion disabled: Start/Resume animation IF visible
-                if (isWriterVisible && !timeoutId) {
-                    type();
-                }
+        nav.classList.toggle('is-open', open);
+        document.body.classList.toggle('menu-open', open);
+        header?.classList.toggle('menu-open', open);
+        menuToggle.setAttribute('aria-expanded', String(open));
+        menuToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+
+        if (open) {
+            const firstLink = nav.querySelector('a');
+            if (firstLink) {
+                window.setTimeout(() => firstLink.focus(), 80);
             }
         }
+    };
 
-        // Intersection Observer for pausing/resuming
-        const typeWriterObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                isWriterVisible = entry.isIntersecting;
+    menuToggle?.addEventListener('click', () => setMenu(!isMenuOpen()));
 
-                if (entry.isIntersecting) {
-                    // Resume if not reduced motion and not already running
-                    if (!mediaQuery.matches && !timeoutId) {
-                        type();
-                    }
-                    typewriterElement.classList.remove('paused-cursor');
-                } else {
-                    // Pause
-                    if (timeoutId) {
-                        clearTimeout(timeoutId);
-                        timeoutId = null;
-                    }
-                    typewriterElement.classList.add('paused-cursor');
+    nav?.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setMenu(false));
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && isMenuOpen()) {
+            setMenu(false);
+            menuToggle?.focus();
+        }
+    });
+
+    window.matchMedia('(min-width: 901px)').addEventListener('change', (event) => {
+        if (event.matches) {
+            setMenu(false);
+        }
+    });
+
+    /* -----------------------------------------
+       Scroll: header state + progress bar
+       ----------------------------------------- */
+    let scrollTicking = false;
+
+    const updateScrollState = () => {
+        const scrollY = window.scrollY;
+
+        header?.classList.toggle('is-scrolled', scrollY > 12);
+
+        if (progressBar) {
+            const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+            const percentage = scrollable > 0 ? Math.min(100, (scrollY / scrollable) * 100) : 0;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        scrollTicking = false;
+    };
+
+    const requestScrollUpdate = () => {
+        if (!scrollTicking) {
+            window.requestAnimationFrame(updateScrollState);
+            scrollTicking = true;
+        }
+    };
+
+    window.addEventListener('scroll', requestScrollUpdate, { passive: true });
+    window.addEventListener('resize', requestScrollUpdate, { passive: true });
+    updateScrollState();
+
+    /* -----------------------------------------
+       Active section in the navigation
+       ----------------------------------------- */
+    const observedSections = navLinks
+        .map((link) => {
+            const id = link.getAttribute('href');
+            return id && id.startsWith('#') ? document.querySelector(id) : null;
+        })
+        .filter(Boolean);
+
+    if ('IntersectionObserver' in window && observedSections.length > 0) {
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) {
+                    return;
                 }
+
+                const activeId = `#${entry.target.id}`;
+                navLinks.forEach((link) => {
+                    const isActive = link.getAttribute('href') === activeId;
+                    link.classList.toggle('is-active', isActive);
+                    if (isActive) {
+                        link.setAttribute('aria-current', 'location');
+                    } else {
+                        link.removeAttribute('aria-current');
+                    }
+                });
             });
         }, {
+            rootMargin: '-32% 0px -58% 0px',
             threshold: 0
         });
 
-        typeWriterObserver.observe(typewriterElement);
+        observedSections.forEach((section) => sectionObserver.observe(section));
+    }
 
-        // Initialize based on current preference
-        if (mediaQuery.matches) {
-            typewriterElement.textContent = phrases[0];
+    /* -----------------------------------------
+       Copy email
+       ----------------------------------------- */
+    const fallbackCopy = (text) => {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        let copied = false;
+        try {
+            copied = document.execCommand('copy');
+        } catch (error) {
+            copied = false;
         }
-        // If not reduced motion, the observer will trigger the initial type() call when visible.
-
-        // Listen for preference changes
-        mediaQuery.addEventListener('change', handleMotionChange);
-    }
-
-    // --- 5. Scroll Animation (Intersection Observer) ---
-    const observerOptions = {
-        threshold: 0.1,
-        rootMargin: "0px 0px -50px 0px"
+        textarea.remove();
+        return copied;
     };
 
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('visible');
-                observer.unobserve(entry.target);
-            }
-        });
-    }, observerOptions);
+    document.querySelectorAll('[data-copy-email]').forEach((button) => {
+        button.addEventListener('click', async () => {
+            const email = button.getAttribute('data-copy-email') || '';
+            let copied = false;
 
-    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
-
-    // --- 6. Mobile Project Card Active State ---
-    if (window.matchMedia('(hover: none)').matches) {
-        const projectCardObserverOptions = {
-            threshold: 0.2,
-            rootMargin: "0px"
-        };
-
-        const projectCardObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('active');
-                } else {
-                    entry.target.classList.remove('active');
+            if (navigator.clipboard && window.isSecureContext) {
+                try {
+                    await navigator.clipboard.writeText(email);
+                    copied = true;
+                } catch (error) {
+                    copied = fallbackCopy(email);
                 }
-            });
-        }, projectCardObserverOptions);
+            } else {
+                copied = fallbackCopy(email);
+            }
 
-        document.querySelectorAll('.project-card').forEach(el => projectCardObserver.observe(el));
-    }
+            const feedback = button.querySelector('.copy-feedback');
+            if (copied) {
+                button.classList.add('is-copied');
+                button.setAttribute('aria-label', 'Email copied to clipboard');
+                button.setAttribute('title', 'Email copied');
+                if (feedback) {
+                    feedback.textContent = 'Copied';
+                }
 
-    // --- 7. Active Scroll Spy Navigation ---
-    const sections = document.querySelectorAll('section');
-    const navItems = document.querySelectorAll('.nav-links a');
-
-    const scrollSpyOptions = {
-        threshold: 0.3
-    };
-
-    const scrollSpyObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const id = entry.target.getAttribute('id');
-                // Remove active from all
-                navItems.forEach(link => {
-                    link.classList.remove('active');
-                    link.removeAttribute('aria-current');
-                    if (link.getAttribute('href') === `#${id}`) {
-                        link.classList.add('active');
-                        link.setAttribute('aria-current', 'true');
+                window.setTimeout(() => {
+                    button.classList.remove('is-copied');
+                    button.setAttribute('aria-label', 'Copy email address');
+                    button.setAttribute('title', 'Copy email address');
+                    if (feedback) {
+                        feedback.textContent = '';
                     }
-                });
+                }, 2200);
+            } else if (feedback) {
+                feedback.textContent = 'Press Ctrl+C';
             }
         });
-    }, scrollSpyOptions);
-
-    sections.forEach(section => {
-        scrollSpyObserver.observe(section);
     });
 
-    // --- 8. Back to Top Button ---
-    const backToTopBtn = document.getElementById('back-to-top');
+    /* -----------------------------------------
+       Live Windhoek time
+       ----------------------------------------- */
+    const timeElements = document.querySelectorAll('[data-local-time]');
 
-    if (backToTopBtn) {
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 300) {
-                backToTopBtn.classList.add('visible');
-            } else {
-                backToTopBtn.classList.remove('visible');
-            }
+    if (timeElements.length > 0) {
+        const formatter = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Africa/Windhoek',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: false
         });
 
-        backToTopBtn.addEventListener('click', () => {
-            const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            window.scrollTo({
-                top: 0,
-                behavior: prefersReducedMotion ? 'auto' : 'smooth'
+        const updateTime = () => {
+            const time = formatter.format(new Date());
+            timeElements.forEach((element) => {
+                element.textContent = `Windhoek ${time}`;
+            });
+        };
+
+        updateTime();
+        window.setInterval(updateTime, 30000);
+    }
+
+    /* -----------------------------------------
+       Footer year
+       ----------------------------------------- */
+    document.querySelectorAll('[data-year]').forEach((element) => {
+        element.textContent = String(new Date().getFullYear());
+    });
+
+    /* -----------------------------------------
+       Project card spotlight
+       ----------------------------------------- */
+    if (!prefersReducedMotion.matches) {
+        document.querySelectorAll('.project').forEach((card) => {
+            card.addEventListener('pointermove', (event) => {
+                if (event.pointerType === 'touch') {
+                    return;
+                }
+
+                const bounds = card.getBoundingClientRect();
+                card.style.setProperty('--mx', `${event.clientX - bounds.left}px`);
+                card.style.setProperty('--my', `${event.clientY - bounds.top}px`);
             });
         });
     }
-
-    // --- 9. Copy Email Functionality ---
-    const copyBtn = document.getElementById('copy-email-btn');
-    if (copyBtn) {
-        copyBtn.addEventListener('click', () => {
-            // Dynamically get email from the sibling link or fallback
-            const emailLink = copyBtn.parentElement.querySelector('.email-link');
-            const email = emailLink ? emailLink.textContent.trim() : "contradnamiseb@gmail.com";
-
-            navigator.clipboard.writeText(email).then(() => {
-                // Success feedback
-                const icon = copyBtn.querySelector('i');
-
-                // Change icon
-                icon.className = 'fa-solid fa-check';
-                copyBtn.setAttribute('aria-label', 'Email copied to clipboard');
-                copyBtn.setAttribute('title', 'Email copied!');
-                copyBtn.style.color = 'var(--accent-primary)';
-
-                // Revert after 2 seconds
-                setTimeout(() => {
-                    icon.className = 'fa-solid fa-copy'; // Reset to copy icon
-                    copyBtn.setAttribute('aria-label', 'Copy email address');
-                    copyBtn.setAttribute('title', 'Copy email address');
-                    copyBtn.style.color = ''; // Reset color
-                }, 2000);
-            }).catch(err => {
-                console.error('Failed to copy: ', err);
-                // Fallback for visual feedback even if clipboard fails (optional, but good for UX)
-            });
-        });
-    }
-});
+})();
