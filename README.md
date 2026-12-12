@@ -32,6 +32,8 @@ The visual direction is **Night Signal**: deep navy, one sky-blue accent, editor
 ├── styles.css              # Tokens, layout, themes, responsive rules
 ├── scripts.js              # Theme, nav, copy-email, time, small interactions
 ├── 404.html                # Matching not-found page
+├── assets/
+│   └── contrad-namiseb-cv.pdf # Generalized one-page CV
 ├── images/
 │   ├── portrait.jpg        # Cropped portrait used on the page and OG card
 │   ├── 1767095813.png      # Original portrait
@@ -58,7 +60,7 @@ Then open <http://localhost:8080>.
 
 ## Updating content
 
-- **CV:** replace the Google Drive URL in `index.html` (header, mobile menu, and résumé section).
+- **CV:** the generalized one-page PDF lives at `assets/contrad-namiseb-cv.pdf`. Replace that file when updating; all three “Download CV” links point to it.
 - **Email:** update the visible address and `data-copy-email` on the contact button.
 - **Projects:** the cards live in the `.project-grid` section of `index.html`.
 
